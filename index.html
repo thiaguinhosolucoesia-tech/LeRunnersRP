@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeRunners - Gestão de Atletas</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="logo">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h1>LeRunners</h1>
+                    <p>Gestão de Atletas e Treinamentos</p>
+                </div>
+                
+                <div class="login-tabs">
+                    <button class="tab-btn active" onclick="showTab('login')">Entrar</button>
+                    <button class="tab-btn" onclick="showTab('register')">Cadastrar</button>
+                </div>
+                
+                <!-- Tab Login -->
+                <div id="loginTab" class="tab-content active">
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail">Email</label>
+                            <input type="email" id="loginEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Senha</label>
+                            <input type="password" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <span class="btn-text">Entrar</span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i> Entrando...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Tab Cadastro -->
+                <div id="registerTab" class="tab-content">
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="registerName">Nome</label>
+                            <input type="text" id="registerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">Email</label>
+                            <input type="email" id="registerEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Senha</label>
+                            <input type="password" id="registerPassword" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de usuário</label>
+                            <div class="user-type-tabs">
+                                <button type="button" class="user-type-btn active" data-type="atleta">
+                                    <i class="fas fa-running"></i>
+                                    Atleta
+                                </button>
+                                <button type="button" class="user-type-btn" data-type="professor">
+                                    <i class="fas fa-trophy"></i>
+                                    Professor
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">
+                            <span class="btn-text">Criar conta</span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i> Criando...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+                
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Atleta -->
+    <div id="atletaDashboard" class="screen">
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo-small">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="header-info">
+                        <h1>LeRunners</h1>
+                        <p id="atletaWelcome">Olá, Atleta</p>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </div>
+
+        <div class="dashboard-content">
+            <div class="dashboard-tabs">
+                <button class="dash-tab-btn active" onclick="showDashTab('overview')">
+                    <i class="fas fa-chart-line"></i> Visão Geral
+                </button>
+                <button class="dash-tab-btn" onclick="showDashTab('activities')">
+                    <i class="fas fa-running"></i> Atividades
+                </button>
+                <button class="dash-tab-btn" onclick="showDashTab('goals')">
+                    <i class="fas fa-target"></i> Objetivos
+                </button>
+                <button class="dash-tab-btn" onclick="showDashTab('strava')">
+                    <i class="fab fa-strava"></i> Strava
+                </button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overviewTab" class="dash-tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-running"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="weeklyActivities">0</h3>
+                            <p>Atividades esta semana</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalDistance">0 km</h3>
+                            <p>Distância total</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalTime">0h 0m</h3>
+                            <p>Tempo total</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-card" id="progressCard" style="display: none;">
+                    <h3><i class="fas fa-target"></i> Progresso Semanal</h3>
+                    <div class="progress-info">
+                        <span id="progressText">Meta: 0 km</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activities Tab -->
+            <div id="activitiesTab" class="dash-tab-content">
+                <div class="activities-header">
+                    <h3><i class="fas fa-running"></i> Atividades Recentes</h3>
+                    <button class="btn-secondary" onclick="syncStrava()">
+                        <i class="fas fa-sync-alt"></i> Sincronizar
+                    </button>
+                </div>
+                <div id="activitiesList" class="activities-list">
+                    <div class="empty-state">
+                        <i class="fas fa-running"></i>
+                        <p>Nenhuma atividade encontrada</p>
+                        <small>Conecte sua conta Strava para ver suas atividades</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Tab -->
+            <div id="goalsTab" class="dash-tab-content">
+                <div class="goals-card">
+                    <h3><i class="fas fa-target"></i> Seus Objetivos</h3>
+                    <div id="goalsList">
+                        <div class="empty-state">
+                            <i class="fas fa-target"></i>
+                            <p>Nenhum objetivo definido</p>
+                            <small>Entre em contato com seu treinador para definir suas metas</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strava Tab -->
+            <div id="stravaTab" class="dash-tab-content">
+                <div class="strava-card">
+                    <h3><i class="fab fa-strava"></i> Integração Strava</h3>
+                    <p>Conecte sua conta Strava para sincronizar automaticamente suas atividades</p>
+                    
+                    <div id="stravaDisconnected" class="strava-connect">
+                        <div class="strava-icon">
+                            <i class="fab fa-strava"></i>
+                        </div>
+                        <h4>Conectar Strava</h4>
+                        <p>Conecte sua conta Strava para importar automaticamente suas corridas e treinos</p>
+                        <button class="btn-strava" onclick="connectStrava()">
+                            <i class="fab fa-strava"></i> Conectar com Strava
+                        </button>
+                    </div>
+
+                    <div id="stravaConnected" class="strava-connected" style="display: none;">
+                        <div class="success-message">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Conta Strava conectada com sucesso!</span>
+                        </div>
+                        <div class="strava-info">
+                            <p><strong>Atleta:</strong> <span id="stravaAthleteName">-</span></p>
+                        </div>
+                        <button class="btn-secondary" onclick="syncStrava()">
+                            <i class="fas fa-sync-alt"></i> Sincronizar Atividades
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Professor -->
+    <div id="professorDashboard" class="screen">
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo-small">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="header-info">
+                        <h1>LeRunners - Professor</h1>
+                        <p id="professorWelcome">Olá, Professor</p>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </div>
+
+        <div class="dashboard-content">
+            <div class="dashboard-tabs">
+                <button class="dash-tab-btn active" onclick="showProfTab('athletes')">
+                    <i class="fas fa-users"></i> Atletas
+                </button>
+                <button class="dash-tab-btn" onclick="showProfTab('overview')">
+                    <i class="fas fa-chart-bar"></i> Visão Geral
+                </button>
+                <button class="dash-tab-btn" onclick="showProfTab('training')">
+                    <i class="fas fa-calendar-alt"></i> Planos de Treino
+                </button>
+            </div>
+
+            <!-- Athletes Tab -->
+            <div id="athletesTab" class="dash-tab-content active">
+                <div class="athletes-header">
+                    <h3>Meus Atletas</h3>
+                    <button class="btn-primary" onclick="showAddAthleteModal()">
+                        <i class="fas fa-plus"></i> Adicionar Atleta
+                    </button>
+                </div>
+                <div id="athletesList" class="athletes-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <p>Nenhum atleta cadastrado</p>
+                        <small>Comece adicionando seus primeiros atletas à plataforma</small>
+                        <button class="btn-primary" onclick="showAddAthleteModal()">
+                            <i class="fas fa-plus"></i> Adicionar Primeiro Atleta
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="profOverviewTab" class="dash-tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalAthletes">0</h3>
+                            <p>Total de Atletas</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fab fa-strava"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="stravaConnected">0</h3>
+                            <p>Conectados ao Strava</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-target"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="withGoals">0</h3>
+                            <p>Com Objetivos</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-running"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>0</h3>
+                            <p>Atividade Hoje</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="athletes-summary">
+                    <h3>Resumo dos Atletas</h3>
+                    <div id="athletesSummary">
+                        <div class="empty-state">
+                            <p>Nenhum atleta cadastrado ainda.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Training Tab -->
+            <div id="trainingTab" class="dash-tab-content">
+                <div class="training-card">
+                    <h3><i class="fas fa-calendar-alt"></i> Planos de Treino</h3>
+                    <p>Funcionalidade em desenvolvimento. Em breve você poderá criar e gerenciar planos de treino personalizados.</p>
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-alt"></i>
+                        <p>Em Breve</p>
+                        <small>Esta funcionalidade estará disponível em uma próxima atualização</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Adicionar Atleta -->
+    <div id="addAthleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Novo Atleta</h3>
+                <button class="modal-close" onclick="closeAddAthleteModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Adicione as informações do atleta. Ele receberá um convite para se cadastrar na plataforma.</p>
+                <form id="addAthleteForm">
+                    <div class="form-group">
+                        <label for="athleteName">Nome</label>
+                        <input type="text" id="athleteName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="athleteEmail">Email</label>
+                        <input type="email" id="athleteEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="athletePhone">Telefone</label>
+                        <input type="tel" id="athletePhone">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" onclick="closeAddAthleteModal()">Cancelar</button>
+                        <button type="submit" class="btn-primary">Adicionar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Definir Objetivos -->
+    <div id="goalsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Definir Objetivos - <span id="goalsAthleteNome">Atleta</span></h3>
+                <button class="modal-close" onclick="closeGoalsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Configure os objetivos e metas para este atleta</p>
+                <form id="goalsForm">
+                    <div class="form-group">
+                        <label for="weeklyDistance">Meta Semanal (km)</label>
+                        <input type="number" id="weeklyDistance" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="targetRace">Prova Alvo</label>
+                        <input type="text" id="targetRace" placeholder="Ex: Maratona de São Paulo">
+                    </div>
+                    <div class="form-group">
+                        <label for="raceDate">Data da Prova</label>
+                        <input type="date" id="raceDate">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" onclick="closeGoalsModal()">Cancelar</button>
+                        <button type="submit" class="btn-primary">Salvar Objetivos</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Carregando...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/strava.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
